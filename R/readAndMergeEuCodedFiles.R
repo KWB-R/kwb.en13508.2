@@ -73,17 +73,32 @@ readAndMergeEuCodedFiles <- function(
 #' @param naToEmpty logical indicating whether or not to replace \code{NA} with 
 #'   an empty string constant \code{""} in all columns of type character. The
 #'   default is \code{TRUE}.
-#' @return list with elements \code{header.info}, \code{inspections}, 
-#'   \code{observations}.
+#' @return list with elements \code{header.info}, \code{inspections} and
+#'   \code{observations}. The \code{inspno} column numbers all rows of the
+#'   inspections table, including inspections without observations. The same
+#'   column in the observations table refers to these numbers.
 #' 
 #' @export
 #' 
 mergeInspectionData <- function(x, warn = FALSE, naToEmpty = TRUE)
 {
-  if (length(x) == 1L) {
-    return (x[[1L]])
+  result <- if (length(x) == 1L) {
+    x[[1L]]
+  } else {
+    mergeInspectionTables(x, warn, naToEmpty)
   }
-  
+
+  # With read.inspections = FALSE only a count may be available.
+  if (is.list(result) && is.data.frame(result[["inspections"]])) {
+    result$inspections$inspno <- seq_len(nrow(result$inspections))
+  }
+
+  result
+}
+
+# mergeInspectionTables --------------------------------------------------------
+mergeInspectionTables <- function(x, warn, naToEmpty)
+{
   # Check if there are differences in the file headers
   if (warn) {
     warnOnDifferingHeaders(x)
