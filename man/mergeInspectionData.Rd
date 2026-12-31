@@ -18,8 +18,10 @@ an empty string constant \code{""} in all columns of type character. The
 default is \code{TRUE}.}
 }
 \value{
-list with elements \code{header.info}, \code{inspections}, 
-  \code{observations}.
+list with elements \code{header.info}, \code{inspections} and
+  \code{observations}. The \code{inspno} column numbers all rows of the
+  inspections table, including inspections without observations. The same
+  column in the observations table refers to these numbers.
 }
 \description{
 Merge inspections and observations provided in a list
