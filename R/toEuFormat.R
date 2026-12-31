@@ -9,6 +9,11 @@ utils::globalVariables(c("buffer")) # see toEuFormat_v1
 #' @param dbg whether or not to show debug messages
 toEuFormat <- function(inspection.data, version = 3L, ..., dbg = TRUE)
 {
+  # The inspection number links the tables in R and is not a #B field.
+  if ("inspno" %in% names(inspection.data[["inspections"]])) {
+    inspection.data$inspections$inspno <- NULL
+  }
+
   if (version == 1L) {
     
     toEuFormat_v1(
